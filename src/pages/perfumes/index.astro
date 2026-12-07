@@ -1,0 +1,76 @@
+---
+import BaseLayout from "../../layouts/BaseLayout.astro";
+import Breadcrumbs from "../../components/Breadcrumbs.astro";
+import ProductGrid from "../../components/ProductGrid.astro";
+import SearchAndFilters from "../../components/SearchAndFilters.astro";
+import { siteConfig } from "../../config/site.ts";
+import {
+  getActiveCategories,
+  getFragranceFamilies,
+  getPublishedProducts,
+  sortByFeatured,
+} from "../../lib/catalogue.ts";
+import { breadcrumbSchema } from "../../lib/schema.ts";
+
+const products = sortByFeatured(getPublishedProducts());
+const categories = getActiveCategories();
+const families = getFragranceFamilies();
+const crumbs = [
+  { label: "Home", href: "/" },
+  { label: "Perfumes", href: "/perfumes/" },
+];
+---
+
+<BaseLayout
+  title={`Shop Perfumes | ${siteConfig.name}`}
+  description={`Browse all ${products.length} ${siteConfig.name} fragrance impressions for men, women and unisex, in 30ml, 50ml and 100ml. Search by name or note and order on WhatsApp.`}
+  path="/perfumes/"
+  jsonLd={[breadcrumbSchema(crumbs)]}
+>
+  <div class="container">
+    <Breadcrumbs items={crumbs} />
+
+    <header class="page-head">
+      <h1>All perfumes</h1>
+      <p class="lede">
+        Every {siteConfig.name} impression in one place. Search by name, note or scent family, narrow by category,
+        and open any perfume to choose a size.
+      </p>
+    </header>
+
+    <SearchAndFilters categories={categories} families={families} total={products.length} gridId="catalogue-grid" />
+
+    <ProductGrid products={products} id="catalogue-grid" eagerCount={2} label="Perfumes" />
+
+    <div class="empty" data-filter-empty hidden>
+      <p class="empty__title">No perfumes match your search.</p>
+      <p class="muted">Try a different word, choose another category, or clear the filters to see everything.</p>
+      <button type="button" class="btn btn--ghost" data-filter-empty-clear>Clear filters</button>
+    </div>
+  </div>
+</BaseLayout>
+
+<script>
+  import { initCatalogue } from "../../scripts/catalogue.ts";
+  const form = document.querySelector<HTMLFormElement>("[data-catalogue-filters]");
+  if (form) initCatalogue(form);
+</script>
+
+<style>
+  .empty {
+    display: grid;
+    justify-items: start;
+    gap: var(--space-3);
+    padding-block: var(--space-7);
+    border-bottom: var(--border);
+  }
+
+  .empty__title {
+    font-family: var(--font-display);
+    font-size: var(--text-xl);
+  }
+
+  .empty .btn {
+    margin-top: var(--space-3);
+  }
+</style>

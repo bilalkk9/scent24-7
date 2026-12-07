@@ -1,0 +1,173 @@
+---
+import type { PerfumeProduct } from "../data/types.ts";
+import { formatPrice } from "../lib/format.ts";
+import {
+  getAvailableVariants,
+  getCategoriesForProduct,
+  getLowestPrice,
+  productPath,
+} from "../lib/catalogue.ts";
+
+export interface Props {
+  product: PerfumeProduct;
+  /** Position in the default "Featured" order, used by client-side sorting. */
+  rank?: number;
+  /** Load the image eagerly (only for cards above the fold). */
+  eager?: boolean;
+  headingLevel?: "h2" | "h3";
+}
+
+const { product, rank = 0, eager = false, headingLevel = "h3" } = Astro.props;
+const Heading = headingLevel;
+const image = product.images[0];
+const categories = getCategoriesForProduct(product);
+const lowest = getLowestPrice(product);
+const sizes = getAvailableVariants(product).map((v) => v.size);
+const searchText = [
+  product.name,
+  product.inspiredBy,
+  product.brand,
+  product.fragranceFamily,
+  ...categories.map((c) => c.name),
+  ...(product.topNotes ?? []),
+  ...(product.heartNotes ?? []),
+  ...(product.baseNotes ?? []),
+]
+  .filter(Boolean)
+  .join(" ")
+  .toLowerCase();
+---
+
+<li
+  class="product-card"
+  data-product
+  data-name={product.name.toLowerCase()}
+  data-search={searchText}
+  data-categories={product.categorySlugs.join(" ")}
+  data-family={product.fragranceFamily ?? ""}
+  data-price={lowest ?? ""}
+  data-rank={rank}
+>
+  <article>
+    <div class="product-card__media">
+      <img
+        src={image.src}
+        alt={image.alt}
+        width={image.width}
+        height={image.height}
+        loading={eager ? "eager" : "lazy"}
+        decoding="async"
+      />
+    </div>
+    <div class="product-card__body">
+      {
+        categories.length > 0 && (
+          <p class="label muted product-card__meta">{categories.map((c) => c.name).join(" · ")}</p>
+        )
+      }
+      <Heading class="product-card__name">
+        <a href={productPath(product)}>{product.name}</a>
+      </Heading>
+      {product.fragranceFamily && <p class="product-card__family">{product.fragranceFamily}</p>}
+      <p class="product-card__price">
+        {lowest !== null ? <span>From {formatPrice(lowest)}</span> : <span class="muted">Price on request</span>}
+        {sizes.length > 0 && <span class="product-card__sizes muted">{sizes.join(" / ")}</span>}
+      </p>
+    </div>
+  </article>
+</li>
+
+<style>
+  .product-card article {
+    position: relative;
+    display: grid;
+    gap: var(--space-4);
+    align-content: start;
+  }
+
+  .product-card__media {
+    aspect-ratio: 4 / 5;
+    background: var(--color-well);
+    overflow: hidden;
+  }
+
+  .product-card__media img {
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+    transition: transform 500ms var(--ease);
+  }
+
+  .product-card:hover .product-card__media img {
+    transform: scale(1.025);
+  }
+
+  .product-card__body {
+    display: grid;
+    gap: var(--space-2);
+    align-content: start;
+  }
+
+  .product-card__name {
+    font-size: var(--text-lg);
+    font-weight: 400;
+    line-height: var(--leading-snug);
+  }
+
+  .product-card__name a {
+    text-decoration: none;
+  }
+
+  /* The whole card is clickable through the heading link. */
+  .product-card__name a::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+  }
+
+  .product-card:hover .product-card__name a {
+    text-decoration: underline;
+    text-decoration-thickness: 1px;
+  }
+
+  .product-card__name a:focus-visible {
+    outline: none;
+  }
+
+  .product-card__name a:focus-visible::after {
+    outline: 2px solid var(--color-focus);
+    outline-offset: 4px;
+  }
+
+  .product-card__family {
+    font-family: var(--font-display);
+    font-style: italic;
+    color: var(--color-ink-soft);
+  }
+
+  .product-card__price {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    gap: var(--space-1) var(--space-3);
+    padding-top: var(--space-3);
+    margin-top: var(--space-1);
+    border-top: var(--border);
+    font-size: var(--text-sm);
+    font-weight: 500;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .product-card__sizes {
+    font-weight: 400;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .product-card__media img {
+      transition: none;
+    }
+    .product-card:hover .product-card__media img {
+      transform: none;
+    }
+  }
+</style>

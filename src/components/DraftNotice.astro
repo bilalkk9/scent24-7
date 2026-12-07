@@ -1,0 +1,17 @@
+---
+import { siteConfig } from "../config/site.ts";
+/**
+ * Shown on owner-approval pages while siteConfig.policiesApproved is false.
+ * Set policiesApproved to true in src/config/site.ts once the owner has
+ * reviewed the wording.
+ */
+---
+
+{
+  !siteConfig.policiesApproved && (
+    <p class="draft-note" role="note">
+      <strong>Draft:</strong> this page is being finalised and may change. For anything you need confirmed, please
+      ask us on WhatsApp.
+    </p>
+  )
+}

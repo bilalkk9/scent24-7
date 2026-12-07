@@ -1,0 +1,94 @@
+---
+import BaseLayout from "../layouts/BaseLayout.astro";
+import Breadcrumbs from "../components/Breadcrumbs.astro";
+import DraftNotice from "../components/DraftNotice.astro";
+import { siteConfig } from "../config/site.ts";
+import { breadcrumbSchema } from "../lib/schema.ts";
+
+/* DRAFT COPY (owner approval needed). It describes only what the website
+ * itself shows: inspired-by impressions, three sizes, WhatsApp ordering.
+ * Add the real brand story (founding, who you are, where you are based)
+ * when the owner provides it. */
+const crumbs = [
+  { label: "Home", href: "/" },
+  { label: "About", href: "/about/" },
+];
+---
+
+<BaseLayout
+  title={`About | ${siteConfig.name}`}
+  description={`About ${siteConfig.name}: inspired-by fragrance impressions in 30ml, 50ml and 100ml, ordered personally through WhatsApp in Pakistan.`}
+  path="/about/"
+  jsonLd={[breadcrumbSchema(crumbs)]}
+>
+  <div class="container">
+    <Breadcrumbs items={crumbs} />
+    <header class="page-head">
+      <h1>Fragrance, <em>around the clock.</em></h1>
+    </header>
+
+    <div class="about">
+      <div class="prose">
+        <DraftNotice />
+        <p class="about__lead">
+          {siteConfig.name} exists for a simple reason: a scent you love shouldn't sit on a shelf waiting for a special
+          occasion.
+        </p>
+        <p>
+          We make impressions of well-known fragrances: our own interpretations of scent profiles people already
+          recognise and enjoy. Each one is available in 30ml, 50ml and 100ml, so you can start with a smaller bottle
+          and move up once you know it's the one.
+        </p>
+        <h2>How ordering works</h2>
+        <p>
+          There's no checkout and no online payment. When you find a perfume you like, choose a size and quantity and
+          tap <em>Order on WhatsApp</em>. Your order details arrive in a WhatsApp message to us, and we reply
+          personally to confirm availability, delivery and payment.
+        </p>
+        <h2>About our names</h2>
+        <p>{siteConfig.inspiredByDisclaimer}</p>
+      </div>
+
+      <aside class="about__aside" aria-label="Quick links">
+        <p class="label">Start here</p>
+        <a class="link-arrow" href="/perfumes/">Browse all perfumes</a>
+        <a class="link-arrow" href="/categories/">Shop by category</a>
+        <a class="link-arrow" href="/contact/">Contact us</a>
+      </aside>
+    </div>
+  </div>
+</BaseLayout>
+
+<style>
+  .page-head h1 em {
+    font-weight: 280;
+    color: var(--color-accent);
+  }
+
+  .about {
+    display: grid;
+    gap: var(--space-7);
+    border-top: var(--border-strong);
+    padding-top: var(--space-6);
+  }
+
+  @media (min-width: 900px) {
+    .about {
+      grid-template-columns: minmax(0, 8fr) minmax(0, 3fr);
+      gap: var(--space-8);
+    }
+  }
+
+  .about__lead {
+    font-family: var(--font-display);
+    font-size: var(--text-xl);
+    line-height: 1.3;
+  }
+
+  .about__aside {
+    display: grid;
+    gap: var(--space-4);
+    align-content: start;
+    justify-items: start;
+  }
+</style>

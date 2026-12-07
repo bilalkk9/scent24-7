@@ -1,0 +1,361 @@
+---
+import { siteConfig } from "../config/site.ts";
+import Icon from "./Icon.astro";
+
+const nav = [
+  { label: "Home", href: "/" },
+  { label: "Perfumes", href: "/perfumes/" },
+  { label: "Categories", href: "/categories/" },
+  { label: "About", href: "/about/" },
+];
+
+const current = Astro.url.pathname;
+const isCurrent = (href: string) =>
+  href === "/" ? current === "/" : current.startsWith(href);
+const isExact = (href: string) => current === href;
+---
+
+<header class="site-header">
+  <div class="container site-header__inner">
+    <a class="wordmark" href="/" aria-label={`${siteConfig.name}, home`}>
+      {
+        siteConfig.logo ? (
+          <img
+            src={siteConfig.logo.src}
+            width={siteConfig.logo.width}
+            height={siteConfig.logo.height}
+            alt=""
+          />
+        ) : (
+          <span class="wordmark__text">
+            SCENT <span class="wordmark__num">24/7</span>
+          </span>
+        )
+      }
+    </a>
+
+    <nav class="site-nav" aria-label="Main">
+      <ul role="list" class="site-nav__list">
+        {
+          nav.map((item) => (
+            <li>
+              <a
+                href={item.href}
+                class:list={["site-nav__link", { "is-active": isCurrent(item.href) }]}
+                aria-current={isExact(item.href) ? "page" : undefined}
+              >
+                {item.label}
+              </a>
+            </li>
+          ))
+        }
+      </ul>
+    </nav>
+
+    <form class="header-search" action="/perfumes/" method="get" role="search">
+      <label for="header-search-input" class="visually-hidden">Search perfumes</label>
+      <input
+        id="header-search-input"
+        class="header-search__input"
+        type="search"
+        name="q"
+        placeholder="Search perfumes"
+        autocomplete="off"
+        enterkeyhint="search"
+      />
+      <button type="submit" class="header-search__btn" aria-label="Submit search">
+        <Icon name="search" />
+      </button>
+    </form>
+
+    <button
+      class="menu-toggle"
+      type="button"
+      aria-expanded="false"
+      aria-controls="mobile-menu"
+      data-menu-toggle
+    >
+      <span class="menu-toggle__open"><Icon name="menu" /></span>
+      <span class="menu-toggle__close" hidden><Icon name="close" /></span>
+      <span class="menu-toggle__label">Menu</span>
+    </button>
+  </div>
+
+  <div id="mobile-menu" class="mobile-menu" hidden data-mobile-menu>
+    <div class="container">
+      <form class="mobile-menu__search" action="/perfumes/" method="get" role="search">
+        <label for="mobile-search-input" class="label">Search perfumes</label>
+        <div class="mobile-menu__search-row">
+          <input
+            id="mobile-search-input"
+            class="input"
+            type="search"
+            name="q"
+            placeholder="Name, note or family"
+            autocomplete="off"
+            enterkeyhint="search"
+          />
+          <button type="submit" class="btn">Search</button>
+        </div>
+      </form>
+      <nav aria-label="Mobile">
+        <ul role="list" class="mobile-menu__list">
+          {
+            nav.map((item, i) => (
+              <li>
+                <a
+                  href={item.href}
+                  class="mobile-menu__link"
+                  aria-current={isExact(item.href) ? "page" : undefined}
+                >
+                  <span class="mobile-menu__index label muted">0{i + 1}</span>
+                  {item.label}
+                </a>
+              </li>
+            ))
+          }
+          <li>
+            <a href="/contact/" class="mobile-menu__link" aria-current={isExact("/contact/") ? "page" : undefined}>
+              <span class="mobile-menu__index label muted">0{nav.length + 1}</span>
+              Contact
+            </a>
+          </li>
+        </ul>
+      </nav>
+    </div>
+  </div>
+</header>
+
+<script>
+  const toggle = document.querySelector<HTMLButtonElement>("[data-menu-toggle]");
+  const menu = document.querySelector<HTMLElement>("[data-mobile-menu]");
+
+  if (toggle && menu) {
+    const openIcon = toggle.querySelector<HTMLElement>(".menu-toggle__open");
+    const closeIcon = toggle.querySelector<HTMLElement>(".menu-toggle__close");
+    const label = toggle.querySelector<HTMLElement>(".menu-toggle__label");
+
+    const setOpen = (open: boolean) => {
+      toggle.setAttribute("aria-expanded", String(open));
+      menu.hidden = !open;
+      if (openIcon) openIcon.hidden = open;
+      if (closeIcon) closeIcon.hidden = !open;
+      if (label) label.textContent = open ? "Close" : "Menu";
+      document.documentElement.classList.toggle("menu-open", open);
+    };
+
+    toggle.addEventListener("click", () => {
+      setOpen(toggle.getAttribute("aria-expanded") !== "true");
+    });
+
+    document.addEventListener("keydown", (event) => {
+      if (event.key === "Escape" && toggle.getAttribute("aria-expanded") === "true") {
+        setOpen(false);
+        toggle.focus();
+      }
+    });
+
+    // Close the panel if the viewport grows past the mobile breakpoint.
+    window.matchMedia("(min-width: 1024px)").addEventListener("change", (e) => {
+      if (e.matches) setOpen(false);
+    });
+  }
+</script>
+
+<style>
+  .site-header {
+    position: sticky;
+    top: 0;
+    z-index: 50;
+    background: var(--color-paper);
+    border-bottom: var(--border);
+  }
+
+  .site-header__inner {
+    display: flex;
+    align-items: center;
+    gap: var(--space-6);
+    min-height: var(--header-height);
+  }
+
+  .wordmark {
+    text-decoration: none;
+    flex: none;
+    margin-right: auto;
+  }
+
+  .wordmark img {
+    height: 2rem;
+    width: auto;
+  }
+
+  .wordmark__text {
+    font-family: var(--font-display);
+    font-size: 1.4rem;
+    font-weight: 450;
+    letter-spacing: 0.08em;
+    white-space: nowrap;
+  }
+
+  .wordmark__num {
+    font-style: italic;
+    font-weight: 340;
+    letter-spacing: 0.02em;
+    color: var(--color-accent);
+  }
+
+  .site-nav__list {
+    display: flex;
+    gap: var(--space-6);
+  }
+
+  .site-nav__link {
+    position: relative;
+    display: inline-block;
+    padding-block: var(--space-2);
+    font-size: var(--text-sm);
+    font-weight: 500;
+    letter-spacing: 0.04em;
+    text-decoration: none;
+  }
+
+  .site-nav__link::after {
+    content: "";
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    height: 1px;
+    background: currentColor;
+    transform: scaleX(0);
+    transform-origin: left;
+    transition: transform var(--duration) var(--ease);
+  }
+
+  .site-nav__link:hover::after,
+  .site-nav__link.is-active::after {
+    transform: scaleX(1);
+  }
+
+  .header-search {
+    display: flex;
+    align-items: center;
+    border-bottom: 1px solid var(--color-ink);
+  }
+
+  .header-search__input {
+    width: 11rem;
+    min-height: 2.5rem;
+    border: 0;
+    background: transparent;
+    padding: 0 0.25rem;
+    font-size: var(--text-sm);
+  }
+
+  .header-search__input:focus {
+    outline: none;
+  }
+
+  .header-search:focus-within {
+    outline: 2px solid var(--color-focus);
+    outline-offset: 3px;
+  }
+
+  .header-search__btn {
+    display: grid;
+    place-items: center;
+    width: 2.5rem;
+    height: 2.5rem;
+    border: 0;
+    background: transparent;
+    cursor: pointer;
+  }
+
+  .menu-toggle {
+    display: none;
+    align-items: center;
+    gap: var(--space-2);
+    min-height: 2.75rem;
+    padding: 0 var(--space-3);
+    margin-right: calc(var(--space-3) * -1);
+    border: 0;
+    background: transparent;
+    font-size: var(--text-sm);
+    font-weight: 560;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    cursor: pointer;
+  }
+
+  .menu-toggle span:not([hidden]) {
+    display: inline-flex;
+  }
+
+  .mobile-menu {
+    border-top: var(--border);
+    background: var(--color-paper);
+    max-height: calc(100dvh - var(--header-height));
+    overflow-y: auto;
+    padding-block: var(--space-5) var(--space-7);
+  }
+
+  .mobile-menu__search {
+    display: grid;
+    gap: var(--space-2);
+    margin-bottom: var(--space-5);
+  }
+
+  .mobile-menu__search-row {
+    display: flex;
+    gap: var(--space-2);
+  }
+
+  .mobile-menu__search-row .input {
+    flex: 1;
+    min-width: 0;
+  }
+
+  .mobile-menu__list {
+    border-top: var(--border-strong);
+  }
+
+  .mobile-menu__link {
+    display: flex;
+    align-items: baseline;
+    gap: var(--space-4);
+    padding-block: var(--space-4);
+    border-bottom: var(--border);
+    font-family: var(--font-display);
+    font-size: var(--text-xl);
+    font-weight: 360;
+    text-decoration: none;
+  }
+
+  .mobile-menu__link[aria-current="page"] {
+    color: var(--color-accent);
+  }
+
+  .mobile-menu__index {
+    min-width: 1.75rem;
+  }
+
+  @media (max-width: 1023px) {
+    .site-nav,
+    .header-search {
+      display: none;
+    }
+    .menu-toggle {
+      display: inline-flex;
+    }
+  }
+
+  @media (min-width: 1024px) {
+    .mobile-menu {
+      display: none !important;
+    }
+  }
+
+  :global(html.menu-open) {
+    overflow: hidden;
+  }
+</style>

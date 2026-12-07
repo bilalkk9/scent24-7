@@ -1,0 +1,352 @@
+---
+import type { GetStaticPaths } from "astro";
+import BaseLayout from "../../layouts/BaseLayout.astro";
+import Breadcrumbs from "../../components/Breadcrumbs.astro";
+import ProductGallery from "../../components/ProductGallery.astro";
+import OrderPanel from "../../components/OrderPanel.astro";
+import ReviewList from "../../components/ReviewList.astro";
+import RelatedProducts from "../../components/RelatedProducts.astro";
+import Icon from "../../components/Icon.astro";
+import { siteConfig } from "../../config/site.ts";
+import {
+  getPublishedProducts,
+  getCategoriesForProduct,
+  getAvailableVariants,
+  getApprovedReviews,
+  getRelatedProducts,
+  categoryPath,
+  productPath,
+} from "../../lib/catalogue.ts";
+import { breadcrumbSchema, productSchema } from "../../lib/schema.ts";
+import type { PerfumeProduct } from "../../data/types.ts";
+
+export const getStaticPaths = (() => {
+  return getPublishedProducts().map((product) => ({
+    params: { slug: product.slug },
+    props: { product },
+  }));
+}) satisfies GetStaticPaths;
+
+interface Props {
+  product: PerfumeProduct;
+}
+
+const { product } = Astro.props;
+const categories = getCategoriesForProduct(product);
+const primaryCategory = categories[0];
+const sizes = getAvailableVariants(product).map((v) => v.size);
+const reviews = getApprovedReviews(product.slug);
+const related = getRelatedProducts(product, 3);
+const paragraphs = product.description.split(/\n\s*\n/).map((p) => p.trim()).filter(Boolean);
+
+const noteGroups = [
+  { label: "Top", notes: product.topNotes },
+  { label: "Heart", notes: product.heartNotes },
+  { label: "Base", notes: product.baseNotes },
+].filter((g) => g.notes && g.notes.length > 0);
+
+const crumbs = [
+  { label: "Home", href: "/" },
+  { label: "Perfumes", href: "/perfumes/" },
+  ...(primaryCategory ? [{ label: primaryCategory.name, href: categoryPath(primaryCategory) }] : []),
+  { label: product.name, href: productPath(product) },
+];
+
+const title = product.seo.title ?? `${product.name}: ${sizes.join(", ")} | ${siteConfig.name}`;
+const description = product.seo.description ?? product.shortDescription;
+const productLd = productSchema(product);
+const jsonLd = [breadcrumbSchema(crumbs), ...(productLd ? [productLd] : [])];
+const isPlaceholderImage = product.images[0]?.src.includes("/placeholders/");
+---
+
+<BaseLayout
+  title={title}
+  description={description}
+  path={productPath(product)}
+  image={isPlaceholderImage ? undefined : product.images[0]?.src}
+  imageAlt={isPlaceholderImage ? undefined : product.images[0]?.alt}
+  type="product"
+  jsonLd={jsonLd}
+>
+  <div class="container">
+    <Breadcrumbs items={crumbs} />
+  </div>
+
+  <section class="container pdp" aria-labelledby="product-title">
+    <div class="pdp__gallery">
+      <ProductGallery images={product.images} />
+    </div>
+
+    <div class="pdp__info">
+      {
+        categories.length > 0 && (
+          <p class="label pdp__cats">
+            {categories.map((c, i) => (
+              <>
+                {i > 0 && <span aria-hidden="true"> · </span>}
+                <a href={categoryPath(c)}>{c.name}</a>
+              </>
+            ))}
+          </p>
+        )
+      }
+      <h1 id="product-title" class="pdp__title">{product.name}</h1>
+      {product.fragranceFamily && <p class="pdp__family">{product.fragranceFamily}</p>}
+      <p class="pdp__summary">{product.shortDescription}</p>
+
+      <OrderPanel product={product} />
+    </div>
+  </section>
+
+  <div class="container pdp-details">
+    <section class="pdp-block" aria-labelledby="about-scent">
+      <h2 id="about-scent" class="label pdp-block__title">About the scent</h2>
+      <div class="prose pdp-block__body">
+        {paragraphs.map((p) => <p>{p}</p>)}
+      </div>
+    </section>
+
+    {
+      noteGroups.length > 0 && (
+        <section class="pdp-block" aria-labelledby="notes-title">
+          <h2 id="notes-title" class="label pdp-block__title">
+            Fragrance notes
+          </h2>
+          <div class="pdp-block__body">
+            <dl class="notes">
+              {noteGroups.map((g) => (
+                <div class="notes__group">
+                  <dt class="label muted">{g.label}</dt>
+                  <dd>{g.notes!.join(", ")}</dd>
+                </div>
+              ))}
+            </dl>
+            {product.notesSource === "reference" && product.inspiredBy && (
+              <p class="notes__source muted">
+                Notes listed are those published for {product.inspiredBy}, shown as a reference for the scent
+                profile this impression is inspired by.
+              </p>
+            )}
+          </div>
+        </section>
+      )
+    }
+
+    <section class="pdp-block" aria-labelledby="details-title">
+      <h2 id="details-title" class="label pdp-block__title">Details</h2>
+      <div class="pdp-block__body">
+        <dl class="details">
+          {
+            product.brand && (
+              <div>
+                <dt>Brand</dt>
+                <dd>{product.brand}</dd>
+              </div>
+            )
+          }
+          {
+            product.inspiredBy && (
+              <div>
+                <dt>Inspired by</dt>
+                <dd>{product.inspiredBy}</dd>
+              </div>
+            )
+          }
+          {
+            product.fragranceFamily && (
+              <div>
+                <dt>Fragrance family</dt>
+                <dd>{product.fragranceFamily}</dd>
+              </div>
+            )
+          }
+          {
+            sizes.length > 0 && (
+              <div>
+                <dt>Sizes</dt>
+                <dd>{sizes.join(", ")}</dd>
+              </div>
+            )
+          }
+          <div>
+            <dt>How to order</dt>
+            <dd>Send your order on WhatsApp; we confirm availability and delivery with you.</dd>
+          </div>
+        </dl>
+        {product.inspiredBy && <p class="pdp-disclaimer muted">{siteConfig.inspiredByDisclaimer}</p>}
+      </div>
+    </section>
+
+    {
+      reviews.length > 0 && (
+        <section class="pdp-block" aria-labelledby="reviews-title">
+          <h2 id="reviews-title" class="label pdp-block__title">
+            Customer reviews
+          </h2>
+          <div class="pdp-block__body">
+            <ReviewList reviews={reviews} />
+          </div>
+        </section>
+      )
+    }
+  </div>
+
+  {related.length > 0 && <RelatedProducts products={related} />}
+
+  <div class="container">
+    <a class="back-link" href="/perfumes/">
+      <Icon name="arrow-left" size={18} />
+      Back to all perfumes
+    </a>
+  </div>
+</BaseLayout>
+
+<style>
+  .pdp {
+    display: grid;
+    gap: var(--space-6);
+    padding-top: var(--space-5);
+  }
+
+  @media (min-width: 900px) {
+    .pdp {
+      grid-template-columns: minmax(0, 7fr) minmax(0, 5fr);
+      gap: var(--space-8);
+      align-items: start;
+    }
+    .pdp__info {
+      position: sticky;
+      top: calc(var(--header-height) + var(--space-5));
+    }
+  }
+
+  .pdp__info {
+    display: grid;
+    gap: var(--space-4);
+    align-content: start;
+  }
+
+  .pdp__cats a {
+    color: var(--color-accent);
+    text-decoration: none;
+  }
+
+  .pdp__cats a:hover {
+    text-decoration: underline;
+  }
+
+  .pdp__title {
+    font-size: var(--text-2xl);
+    font-weight: 360;
+  }
+
+  .pdp__family {
+    font-family: var(--font-display);
+    font-style: italic;
+    font-size: var(--text-md);
+    color: var(--color-ink-soft);
+  }
+
+  .pdp__summary {
+    color: var(--color-ink-soft);
+    padding-bottom: var(--space-3);
+    margin-bottom: var(--space-2);
+    border-bottom: var(--border);
+  }
+
+  .pdp-details {
+    margin-top: var(--space-9);
+    border-top: var(--border-strong);
+  }
+
+  .pdp-block {
+    display: grid;
+    gap: var(--space-4);
+    padding-block: var(--space-6);
+    border-bottom: var(--border);
+  }
+
+  @media (min-width: 900px) {
+    .pdp-block {
+      grid-template-columns: minmax(0, 4fr) minmax(0, 8fr);
+      gap: var(--space-8);
+    }
+  }
+
+  .pdp-block__title {
+    padding-top: 0.35rem;
+  }
+
+  .notes {
+    display: grid;
+    gap: var(--space-5);
+  }
+
+  @media (min-width: 600px) {
+    .notes {
+      grid-template-columns: repeat(3, 1fr);
+    }
+  }
+
+  .notes__group {
+    display: grid;
+    gap: var(--space-2);
+    align-content: start;
+  }
+
+  .notes dd {
+    font-family: var(--font-display);
+    font-size: var(--text-md);
+    line-height: 1.4;
+  }
+
+  .notes__source {
+    margin-top: var(--space-5);
+    font-size: var(--text-sm);
+    max-width: 40rem;
+  }
+
+  .details {
+    display: grid;
+  }
+
+  .details div {
+    display: grid;
+    grid-template-columns: minmax(7rem, 1fr) 2fr;
+    gap: var(--space-4);
+    padding-block: var(--space-3);
+    border-bottom: var(--border);
+  }
+
+  .details div:first-child {
+    padding-top: 0;
+  }
+
+  .details dt {
+    color: var(--color-muted);
+    font-size: var(--text-sm);
+  }
+
+  .pdp-disclaimer {
+    margin-top: var(--space-5);
+    font-size: var(--text-xs);
+    max-width: 40rem;
+  }
+
+  .back-link {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--space-2);
+    margin-top: var(--space-7);
+    font-size: var(--text-sm);
+    font-weight: 560;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    text-decoration: none;
+  }
+
+  .back-link:hover {
+    color: var(--color-accent);
+    text-decoration: underline;
+  }
+</style>

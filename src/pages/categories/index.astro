@@ -1,0 +1,114 @@
+---
+import BaseLayout from "../../layouts/BaseLayout.astro";
+import Breadcrumbs from "../../components/Breadcrumbs.astro";
+import { siteConfig } from "../../config/site.ts";
+import { getActiveCategories, getProductsInCategory, categoryPath, productPath } from "../../lib/catalogue.ts";
+import { breadcrumbSchema } from "../../lib/schema.ts";
+
+const categories = getActiveCategories().map((c) => ({ category: c, products: getProductsInCategory(c.slug) }));
+const crumbs = [
+  { label: "Home", href: "/" },
+  { label: "Categories", href: "/categories/" },
+];
+---
+
+<BaseLayout
+  title={`Perfume Categories | ${siteConfig.name}`}
+  description={`Browse ${siteConfig.name} perfumes by category: ${categories.map((c) => c.category.name).join(", ")}. Fragrance impressions in 30ml, 50ml and 100ml, ordered on WhatsApp.`}
+  path="/categories/"
+  jsonLd={[breadcrumbSchema(crumbs)]}
+>
+  <div class="container">
+    <Breadcrumbs items={crumbs} />
+    <header class="page-head">
+      <h1>Categories</h1>
+      <p class="lede">Start with a category, then open any perfume to see sizes and order on WhatsApp.</p>
+    </header>
+
+    <ol role="list" class="cats">
+      {
+        categories.map(({ category, products }, i) => (
+          <li class="cat">
+            <span class="label muted">{String(i + 1).padStart(2, "0")}</span>
+            <div class="cat__main">
+              <h2>
+                <a href={categoryPath(category)}>{category.name}</a>
+              </h2>
+              <p class="cat__summary">{category.summary}</p>
+            </div>
+            <ul role="list" class="cat__list" aria-label={`${category.name} perfumes`}>
+              {products.map((p) => (
+                <li>
+                  <a href={productPath(p)}>{p.name}</a>
+                </li>
+              ))}
+            </ul>
+          </li>
+        ))
+      }
+    </ol>
+  </div>
+</BaseLayout>
+
+<style>
+  .cats {
+    border-top: var(--border-strong);
+  }
+
+  .cat {
+    display: grid;
+    grid-template-columns: 2.5rem 1fr;
+    gap: var(--space-3) var(--space-4);
+    padding-block: var(--space-6);
+    border-bottom: var(--border);
+  }
+
+  .cat__list {
+    grid-column: 2;
+  }
+
+  @media (min-width: 900px) {
+    .cat {
+      grid-template-columns: 3rem minmax(0, 1fr) minmax(0, 1fr);
+      gap: var(--space-6);
+    }
+    .cat__list {
+      grid-column: 3;
+    }
+  }
+
+  .cat h2 {
+    font-size: var(--text-2xl);
+    font-weight: 340;
+  }
+
+  .cat h2 a {
+    text-decoration: none;
+  }
+
+  .cat h2 a:hover {
+    color: var(--color-accent);
+    font-style: italic;
+  }
+
+  .cat__summary {
+    margin-top: var(--space-3);
+    color: var(--color-ink-soft);
+    max-width: 30rem;
+  }
+
+  .cat__list {
+    display: grid;
+    gap: var(--space-2);
+    align-content: start;
+    font-size: var(--text-sm);
+  }
+
+  .cat__list a {
+    text-decoration: none;
+  }
+
+  .cat__list a:hover {
+    text-decoration: underline;
+  }
+</style>

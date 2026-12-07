@@ -1,0 +1,28 @@
+---
+import type { PerfumeProduct } from "../data/types.ts";
+import ProductGrid from "./ProductGrid.astro";
+
+export interface Props {
+  products: PerfumeProduct[];
+  title?: string;
+}
+
+const { products, title = "You may also like" } = Astro.props;
+---
+
+<section class="section related" aria-labelledby="related-title">
+  <div class="container">
+    <header class="section-head">
+      <span class="label section-head__index">—</span>
+      <h2 id="related-title">{title}</h2>
+      <a class="link-arrow section-head__link" href="/perfumes/">All perfumes</a>
+    </header>
+    <ProductGrid products={products} label={title} />
+  </div>
+</section>
+
+<style>
+  .related {
+    padding-bottom: 0;
+  }
+</style>

@@ -1,0 +1,79 @@
+---
+import Icon from "./Icon.astro";
+import { siteConfig } from "../config/site.ts";
+
+export interface Props {
+  id: string;
+}
+const { id } = Astro.props;
+---
+
+<div class="quantity">
+  <label for={id} class="label">Quantity</label>
+  <div class="quantity__control">
+    <button type="button" class="quantity__btn" data-qty-step="-1" aria-label="Decrease quantity" aria-controls={id}>
+      <Icon name="minus" size={18} />
+    </button>
+    <input
+      id={id}
+      class="quantity__input"
+      type="number"
+      inputmode="numeric"
+      min="1"
+      max={siteConfig.maxOrderQuantity}
+      step="1"
+      value="1"
+      data-qty
+    />
+    <button type="button" class="quantity__btn" data-qty-step="1" aria-label="Increase quantity" aria-controls={id}>
+      <Icon name="plus" size={18} />
+    </button>
+  </div>
+</div>
+
+<style>
+  .quantity {
+    display: grid;
+    gap: var(--space-3);
+  }
+
+  .quantity__control {
+    display: inline-grid;
+    grid-template-columns: 3rem 4rem 3rem;
+    width: max-content;
+    border: 1px solid var(--color-line-strong);
+    border-radius: var(--radius);
+    background: var(--color-surface);
+  }
+
+  .quantity__btn {
+    display: grid;
+    place-items: center;
+    height: 3rem;
+    border: 0;
+    background: transparent;
+    cursor: pointer;
+  }
+
+  .quantity__btn:hover {
+    background: var(--color-well);
+  }
+
+  .quantity__input {
+    width: 100%;
+    height: 3rem;
+    border: 0;
+    border-inline: 1px solid var(--color-line);
+    background: transparent;
+    text-align: center;
+    font-variant-numeric: tabular-nums;
+    -moz-appearance: textfield;
+    appearance: textfield;
+  }
+
+  .quantity__input::-webkit-inner-spin-button,
+  .quantity__input::-webkit-outer-spin-button {
+    -webkit-appearance: none;
+    margin: 0;
+  }
+</style>

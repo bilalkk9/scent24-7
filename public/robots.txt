@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://scent24-7.com/sitemap-index.xml

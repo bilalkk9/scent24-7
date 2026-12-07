@@ -1,0 +1,93 @@
+---
+import type { GetStaticPaths } from "astro";
+import BaseLayout from "../../layouts/BaseLayout.astro";
+import Breadcrumbs from "../../components/Breadcrumbs.astro";
+import ProductGrid from "../../components/ProductGrid.astro";
+import { siteConfig } from "../../config/site.ts";
+import { getActiveCategories, getProductsInCategory, categoryPath } from "../../lib/catalogue.ts";
+import { breadcrumbSchema } from "../../lib/schema.ts";
+import type { Category } from "../../data/types.ts";
+
+// Only categories with at least one published product get a page.
+export const getStaticPaths = (() => {
+  return getActiveCategories().map((category) => ({
+    params: { slug: category.slug },
+    props: { category },
+  }));
+}) satisfies GetStaticPaths;
+
+interface Props {
+  category: Category;
+}
+
+const { category } = Astro.props;
+const products = getProductsInCategory(category.slug);
+const otherCategories = getActiveCategories().filter((c) => c.slug !== category.slug);
+const crumbs = [
+  { label: "Home", href: "/" },
+  { label: "Categories", href: "/categories/" },
+  { label: category.name, href: categoryPath(category) },
+];
+---
+
+<BaseLayout
+  title={category.seo.title ?? `${category.name} Perfumes | ${siteConfig.name}`}
+  description={category.seo.description ?? category.summary}
+  path={categoryPath(category)}
+  jsonLd={[breadcrumbSchema(crumbs)]}
+>
+  <div class="container">
+    <Breadcrumbs items={crumbs} />
+
+    <header class="page-head cat-head">
+      <p class="label muted">{products.length} {products.length === 1 ? "perfume" : "perfumes"}</p>
+      <h1>{category.name} <em>perfumes</em></h1>
+      <p class="lede">{category.intro}</p>
+    </header>
+
+    <ProductGrid products={products} eagerCount={2} label={`${category.name} perfumes`} />
+
+    <nav class="cat-more" aria-label="More categories">
+      <p class="label">Keep browsing</p>
+      <ul role="list">
+        {
+          otherCategories.map((c) => (
+            <li>
+              <a class="link-arrow" href={categoryPath(c)}>
+                {c.name} perfumes
+              </a>
+            </li>
+          ))
+        }
+        <li><a class="link-arrow" href="/perfumes/">All perfumes</a></li>
+      </ul>
+    </nav>
+  </div>
+</BaseLayout>
+
+<style>
+  .cat-head {
+    border-bottom: var(--border-strong);
+    margin-bottom: var(--space-7);
+    padding-bottom: var(--space-7);
+  }
+
+  .cat-head h1 em {
+    font-weight: 280;
+    color: var(--color-accent);
+  }
+
+  .cat-more {
+    display: grid;
+    gap: var(--space-4);
+    margin-top: var(--space-9);
+    padding-top: var(--space-5);
+    border-top: var(--border);
+  }
+
+  .cat-more ul {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-4) var(--space-6);
+  }
+</style>

@@ -1,0 +1,55 @@
+---
+import "../styles/global.css";
+import SEOHead from "../components/SEOHead.astro";
+import SiteHeader from "../components/SiteHeader.astro";
+import SiteFooter from "../components/SiteFooter.astro";
+import { catalogueHasPlaceholderPrices } from "../lib/catalogue.ts";
+import type { Props as SEOProps } from "../components/SEOHead.astro";
+
+export type Props = SEOProps;
+
+const props = Astro.props;
+const showPriceNotice = catalogueHasPlaceholderPrices();
+---
+
+<!doctype html>
+<html lang="en-PK">
+  <head>
+    <SEOHead {...props} />
+  </head>
+  <body>
+    <a class="skip-link" href="#main">Skip to content</a>
+    {
+      showPriceNotice && (
+        <p class="preview-notice" role="note">
+          <span class="label">Preview</span> Prices shown are placeholders for testing and are not final.
+        </p>
+      )
+    }
+    <SiteHeader />
+    <main id="main" tabindex="-1">
+      <slot />
+    </main>
+    <SiteFooter />
+  </body>
+</html>
+
+<style>
+  .preview-notice {
+    background: var(--color-notice);
+    color: var(--color-ink);
+    font-size: var(--text-xs);
+    text-align: center;
+    padding: 0.45rem var(--gutter);
+    border-bottom: var(--border);
+  }
+
+  .preview-notice .label {
+    margin-right: 0.5em;
+    color: var(--color-accent);
+  }
+
+  main:focus {
+    outline: none;
+  }
+</style>

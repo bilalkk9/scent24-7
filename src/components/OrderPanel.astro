@@ -1,0 +1,267 @@
+---
+/**
+ * Size, quantity and WhatsApp order enquiry for a product page.
+ *
+ * Works without JavaScript: the WhatsApp link is pre-built for the default
+ * size and quantity 1. With JavaScript, price, total and the link update
+ * whenever the size or quantity changes.
+ */
+import type { PerfumeProduct } from "../data/types.ts";
+import VariantSelector from "./VariantSelector.astro";
+import QuantitySelector from "./QuantitySelector.astro";
+import Icon from "./Icon.astro";
+import { getAvailableVariants, getOrderableVariants, productPath } from "../lib/catalogue.ts";
+import { absoluteUrl, siteConfig } from "../config/site.ts";
+import { formatPrice } from "../lib/format.ts";
+import { buildOrderUrl, buildGeneralEnquiryUrl } from "../lib/whatsapp.ts";
+
+export interface Props {
+  product: PerfumeProduct;
+}
+
+const { product } = Astro.props;
+const orderable = getOrderableVariants(product);
+const available = getAvailableVariants(product);
+const productUrl = absoluteUrl(productPath(product));
+const initial = orderable[0];
+const initialUrl = initial
+  ? buildOrderUrl({ productName: product.name, size: initial.size, quantity: 1, unitPrice: initial.price, productUrl })
+  : null;
+---
+
+{
+  initial ? (
+    <div
+      class="order"
+      data-order-panel
+      data-product-name={product.name}
+      data-product-url={productUrl}
+      data-max-qty={siteConfig.maxOrderQuantity}
+    >
+      <p class="order__price" aria-live="polite" aria-atomic="true">
+        <span class="visually-hidden">Selected: </span>
+        <span class="order__price-value" data-unit-price>
+          {formatPrice(initial.price)}
+        </span>
+        <span class="order__price-size muted" data-selected-size>
+          {initial.size}
+        </span>
+      </p>
+
+      <VariantSelector variants={orderable} name={`size-${product.slug}`} />
+      <QuantitySelector id={`qty-${product.slug}`} />
+
+      <p class="order__total" aria-live="polite">
+        Estimated total <strong data-total>{formatPrice(initial.price)}</strong>
+      </p>
+
+      <a
+        class="btn btn--accent btn--block order__cta"
+        href={initialUrl}
+        target="_blank"
+        rel="noopener noreferrer"
+        data-order-link
+      >
+        <Icon name="chat" />
+        Order on WhatsApp
+        <span class="visually-hidden">(opens WhatsApp in a new tab)</span>
+      </a>
+
+      <p class="order__note muted">
+        This opens WhatsApp with your order details filled in. Your order is confirmed only after you send the
+        message and we reply.
+      </p>
+
+      <div class="order__copy" data-copy-wrap hidden>
+        <button type="button" class="order__copy-btn" data-copy-order>
+          <Icon name="copy" size={16} />
+          WhatsApp not opening? Copy order details
+        </button>
+        <p class="order__copy-status" role="status" data-copy-status />
+      </div>
+
+      <noscript>
+        <p class="order__note muted">
+          If you choose a different size or quantity, please mention it in your WhatsApp message.
+        </p>
+      </noscript>
+    </div>
+  ) : (
+    <div class="order">
+      <p class="order__price">
+        <span class="order__price-value muted">Price not yet available</span>
+      </p>
+      {available.length > 0 && <p class="muted">Sizes: {available.map((v) => v.size).join(" / ")}</p>}
+      <button type="button" class="btn btn--block" disabled>
+        Ordering unavailable
+      </button>
+      <a
+        class="link-arrow"
+        href={buildGeneralEnquiryUrl(product.name)}
+        target="_blank"
+        rel="noopener noreferrer"
+      >
+        Ask about this perfume on WhatsApp
+      </a>
+    </div>
+  )
+}
+
+<script>
+  import { buildOrderMessage, buildWhatsAppUrl, sanitiseQuantity } from "../lib/whatsapp.ts";
+  import { formatPrice } from "../lib/format.ts";
+
+  document.querySelectorAll<HTMLElement>("[data-order-panel]").forEach((panel) => {
+    const productName = panel.dataset.productName ?? "";
+    const productUrl = panel.dataset.productUrl ?? "";
+    const maxQty = Number(panel.dataset.maxQty) || 20;
+
+    const radios = panel.querySelectorAll<HTMLInputElement>("[data-variant]");
+    const qtyInput = panel.querySelector<HTMLInputElement>("[data-qty]");
+    const unitEl = panel.querySelector<HTMLElement>("[data-unit-price]");
+    const sizeEl = panel.querySelector<HTMLElement>("[data-selected-size]");
+    const totalEl = panel.querySelector<HTMLElement>("[data-total]");
+    const link = panel.querySelector<HTMLAnchorElement>("[data-order-link]");
+    const copyWrap = panel.querySelector<HTMLElement>("[data-copy-wrap]");
+    const copyBtn = panel.querySelector<HTMLButtonElement>("[data-copy-order]");
+    const copyStatus = panel.querySelector<HTMLElement>("[data-copy-status]");
+    if (!qtyInput || !link) return;
+
+    const selected = () => [...radios].find((r) => r.checked) ?? radios[0];
+
+    const currentOrder = () => {
+      const radio = selected();
+      return {
+        productName,
+        productUrl,
+        size: radio.value,
+        unitPrice: Number(radio.dataset.price),
+        quantity: sanitiseQuantity(qtyInput.value),
+      };
+    };
+
+    const update = () => {
+      const order = currentOrder();
+      if (unitEl) unitEl.textContent = formatPrice(order.unitPrice);
+      if (sizeEl) sizeEl.textContent = order.size;
+      if (totalEl) totalEl.textContent = formatPrice(order.unitPrice * order.quantity);
+      link.href = buildWhatsAppUrl(buildOrderMessage(order));
+    };
+
+    radios.forEach((r) => r.addEventListener("change", update));
+
+    qtyInput.addEventListener("input", () => {
+      // Allow an empty field while typing; the order uses 1 until a number is entered.
+      if (qtyInput.value !== "") {
+        const n = sanitiseQuantity(qtyInput.value);
+        if (String(n) !== qtyInput.value) qtyInput.value = String(n);
+      }
+      update();
+    });
+    qtyInput.addEventListener("blur", () => {
+      qtyInput.value = String(sanitiseQuantity(qtyInput.value));
+      update();
+    });
+
+    panel.querySelectorAll<HTMLButtonElement>("[data-qty-step]").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        const step = Number(btn.dataset.qtyStep);
+        const next = Math.min(maxQty, Math.max(1, sanitiseQuantity(qtyInput.value) + step));
+        qtyInput.value = String(next);
+        update();
+      });
+    });
+
+    // Make sure the link is current right before it is followed.
+    link.addEventListener("click", update);
+
+    if (copyWrap && copyBtn && navigator.clipboard?.writeText) {
+      copyWrap.hidden = false;
+      copyBtn.addEventListener("click", async () => {
+        try {
+          await navigator.clipboard.writeText(buildOrderMessage(currentOrder()));
+          if (copyStatus) copyStatus.textContent = "Order details copied. Paste them into a WhatsApp chat with us.";
+        } catch {
+          if (copyStatus) copyStatus.textContent = "Couldn't copy automatically. Please message us on WhatsApp.";
+        }
+      });
+    }
+
+    update();
+  });
+</script>
+
+<style>
+  .order {
+    display: grid;
+    gap: var(--space-5);
+  }
+
+  .order__price {
+    display: flex;
+    align-items: baseline;
+    gap: var(--space-3);
+  }
+
+  .order__price-value {
+    font-family: var(--font-display);
+    font-size: var(--text-xl);
+    font-weight: 400;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .order__total {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    padding-block: var(--space-3);
+    border-block: var(--border);
+    font-size: var(--text-sm);
+  }
+
+  .order__total strong {
+    font-size: var(--text-md);
+    font-variant-numeric: tabular-nums;
+  }
+
+  .order__cta {
+    min-height: 3.5rem;
+  }
+
+  .order__note {
+    font-size: var(--text-sm);
+    margin-top: calc(var(--space-2) * -1);
+  }
+
+  .order__copy {
+    display: grid;
+    gap: var(--space-2);
+  }
+
+  .order__copy-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--space-2);
+    justify-self: start;
+    padding: var(--space-2) 0;
+    border: 0;
+    background: none;
+    font-size: var(--text-sm);
+    text-decoration: underline;
+    text-underline-offset: 0.2em;
+    cursor: pointer;
+  }
+
+  .order__copy-btn:hover {
+    color: var(--color-accent);
+  }
+
+  .order__copy-status {
+    font-size: var(--text-sm);
+    color: var(--color-accent);
+  }
+
+  .order__copy-status:empty {
+    display: none;
+  }
+</style>

@@ -1,0 +1,400 @@
+---
+import BaseLayout from "../layouts/BaseLayout.astro";
+import ProductGrid from "../components/ProductGrid.astro";
+import ReviewList from "../components/ReviewList.astro";
+import Icon from "../components/Icon.astro";
+import { siteConfig } from "../config/site.ts";
+import {
+  getActiveCategories,
+  getFeaturedProducts,
+  getProductsInCategory,
+  getApprovedReviews,
+  categoryPath,
+} from "../lib/catalogue.ts";
+import { buildGeneralEnquiryUrl } from "../lib/whatsapp.ts";
+import { websiteSchema, organizationSchema } from "../lib/schema.ts";
+
+const featured = getFeaturedProducts().slice(0, 4);
+const categories = getActiveCategories();
+const reviews = getApprovedReviews();
+---
+
+<BaseLayout
+  title={`${siteConfig.name} | Explore Fragrances`}
+  description="SCENT 24/7 offers inspired-by fragrance impressions for men, women and everyone, in 30ml, 50ml and 100ml. Browse the collection and order on WhatsApp in Pakistan."
+  path="/"
+  jsonLd={[websiteSchema(), organizationSchema()]}
+>
+  <!-- Hero -->
+  <section class="hero" aria-labelledby="hero-title">
+    <div class="container hero__grid">
+      <div class="hero__copy">
+        <p class="label hero__eyebrow">Perfume impressions · Pakistan</p>
+        <h1 id="hero-title" class="display hero__title">
+          Fragrance, <em>around the&nbsp;clock.</em>
+        </h1>
+        <p class="lede hero__lede">
+          Familiar scents, reinterpreted by {siteConfig.name}. Choose 30ml, 50ml or 100ml, then send your order
+          on WhatsApp. We confirm every order with you personally.
+        </p>
+        <div class="hero__actions">
+          <a class="btn" href="/perfumes/">Browse perfumes</a>
+          <a class="link-arrow" href="#categories">Shop by category</a>
+        </div>
+      </div>
+
+      <figure class="hero__media">
+        <img
+          src="/images/placeholders/hero-placeholder.svg"
+          alt=""
+          width="1200"
+          height="1400"
+          fetchpriority="high"
+          decoding="async"
+        />
+      </figure>
+    </div>
+
+    <div class="container">
+      <ul role="list" class="hero__facts">
+        <li><span class="label muted">01</span> Three sizes: 30ml, 50ml and 100ml</li>
+        <li><span class="label muted">02</span> Prices in PKR, shown up front</li>
+        <li><span class="label muted">03</span> Orders confirmed personally on WhatsApp</li>
+      </ul>
+    </div>
+  </section>
+
+  <!-- Featured -->
+  {
+    featured.length > 0 && (
+      <section class="section" aria-labelledby="featured-title">
+        <div class="container">
+          <header class="section-head">
+            <span class="label section-head__index">01</span>
+            <h2 id="featured-title">Featured perfumes</h2>
+            <a class="link-arrow section-head__link" href="/perfumes/">
+              View all perfumes
+            </a>
+          </header>
+          <ProductGrid products={featured} columns={4} label="Featured perfumes" />
+        </div>
+      </section>
+    )
+  }
+
+  <!-- Categories -->
+  {
+    categories.length > 0 && (
+      <section class="section" id="categories" aria-labelledby="categories-title">
+        <div class="container">
+          <header class="section-head">
+            <span class="label section-head__index">02</span>
+            <h2 id="categories-title">Shop by category</h2>
+          </header>
+          <ul role="list" class="category-index">
+            {categories.map((c, i) => {
+              const count = getProductsInCategory(c.slug).length;
+              return (
+                <li>
+                  <a class="category-index__row" href={categoryPath(c)}>
+                    <span class="label muted category-index__num">{String(i + 1).padStart(2, "0")}</span>
+                    <span class="category-index__name">{c.name}</span>
+                    <span class="category-index__summary">{c.summary}</span>
+                    <span class="category-index__count label">
+                      {count} {count === 1 ? "perfume" : "perfumes"}
+                    </span>
+                  </a>
+                </li>
+              );
+            })}
+          </ul>
+        </div>
+      </section>
+    )
+  }
+
+  <!-- Brand introduction -->
+  <section class="section" aria-labelledby="about-title">
+    <div class="container">
+      <header class="section-head">
+        <span class="label section-head__index">03</span>
+        <h2 id="about-title">About {siteConfig.name}</h2>
+      </header>
+      <div class="intro">
+        <p class="intro__statement">
+          A scent you love shouldn't be reserved for special occasions. We make impressions of well-known
+          fragrances so you can wear yours <em>every day, at any hour.</em>
+        </p>
+        <div class="intro__body">
+          <p>
+            Each {siteConfig.name} perfume is our own interpretation inspired by a recognisable scent profile. Every
+            one comes in three sizes, so you can start small and move up once you've found the one.
+          </p>
+          <p>
+            There is no checkout or online payment. Pick a size, send your order on WhatsApp, and we'll reply to
+            confirm availability and delivery.
+          </p>
+          <a class="link-arrow" href="/about/">Read more about us</a>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Reviews: only approved, genuine reviews. Hidden while there are none. -->
+  {
+    reviews.length > 0 && (
+      <section class="section" aria-labelledby="reviews-title">
+        <div class="container">
+          <header class="section-head">
+            <span class="label section-head__index">04</span>
+            <h2 id="reviews-title">From our customers</h2>
+          </header>
+          <ReviewList reviews={reviews.slice(0, 3)} />
+        </div>
+      </section>
+    )
+  }
+
+  <!-- WhatsApp CTA -->
+  <section class="cta on-ink" aria-labelledby="cta-title">
+    <div class="container cta__inner">
+      <div>
+        <p class="label cta__eyebrow">Questions before you order?</p>
+        <h2 id="cta-title" class="cta__title">Message us on WhatsApp and we'll help you choose.</h2>
+      </div>
+      <div class="cta__actions">
+        <a class="btn btn--accent" href={buildGeneralEnquiryUrl()} target="_blank" rel="noopener noreferrer">
+          <Icon name="chat" />
+          Chat on WhatsApp
+          <span class="visually-hidden">(opens in a new tab)</span>
+        </a>
+        <p class="cta__number">{siteConfig.whatsappDisplayNumber}</p>
+      </div>
+    </div>
+  </section>
+</BaseLayout>
+
+<style>
+  /* Hero */
+  .hero {
+    padding-top: clamp(2rem, 1rem + 4vw, 5rem);
+  }
+
+  .hero__grid {
+    display: grid;
+    gap: var(--space-7);
+    align-items: end;
+  }
+
+  @media (min-width: 900px) {
+    .hero__grid {
+      grid-template-columns: minmax(0, 7fr) minmax(0, 5fr);
+      gap: var(--space-8);
+    }
+  }
+
+  .hero__copy {
+    display: grid;
+    gap: var(--space-5);
+    padding-bottom: var(--space-4);
+  }
+
+  .hero__eyebrow {
+    color: var(--color-accent);
+  }
+
+  .hero__title em {
+    display: block;
+    font-weight: 300;
+  }
+
+  .hero__actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--space-5) var(--space-6);
+    margin-top: var(--space-3);
+  }
+
+  .hero__media {
+    aspect-ratio: 6 / 7;
+    background: var(--color-well);
+    overflow: hidden;
+  }
+
+  .hero__media img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+
+  @media (max-width: 899px) {
+    .hero__media {
+      aspect-ratio: 4 / 3;
+    }
+  }
+
+  .hero__facts {
+    display: grid;
+    margin-top: var(--space-7);
+    border-top: var(--border-strong);
+    font-size: var(--text-sm);
+  }
+
+  .hero__facts li {
+    display: flex;
+    gap: var(--space-3);
+    align-items: baseline;
+    padding-block: var(--space-4);
+    border-bottom: var(--border);
+  }
+
+  @media (min-width: 768px) {
+    .hero__facts {
+      grid-template-columns: repeat(3, 1fr);
+    }
+    .hero__facts li {
+      border-bottom: 0;
+      padding-right: var(--space-5);
+    }
+    .hero__facts li + li {
+      border-left: var(--border);
+      padding-left: var(--space-5);
+    }
+  }
+
+  /* Category index: an editorial list rather than cards */
+  .category-index {
+    border-top: var(--border);
+  }
+
+  .category-index__row {
+    display: grid;
+    grid-template-columns: 2.5rem 1fr auto;
+    grid-template-areas:
+      "num name count"
+      ". summary summary";
+    gap: var(--space-2) var(--space-4);
+    align-items: baseline;
+    padding-block: var(--space-5);
+    border-bottom: var(--border);
+    text-decoration: none;
+    transition: padding var(--duration) var(--ease), background-color var(--duration) var(--ease);
+  }
+
+  .category-index__num {
+    grid-area: num;
+  }
+
+  .category-index__name {
+    grid-area: name;
+    font-family: var(--font-display);
+    font-size: var(--text-2xl);
+    font-weight: 340;
+    line-height: 1;
+  }
+
+  .category-index__summary {
+    grid-area: summary;
+    color: var(--color-ink-soft);
+    max-width: 34rem;
+  }
+
+  .category-index__count {
+    grid-area: count;
+    justify-self: end;
+    color: var(--color-muted);
+  }
+
+  .category-index__row:hover .category-index__name {
+    color: var(--color-accent);
+    font-style: italic;
+  }
+
+  @media (min-width: 900px) {
+    .category-index__row {
+      grid-template-columns: 3rem minmax(0, 1fr) minmax(0, 1.2fr) 8rem;
+      grid-template-areas: "num name summary count";
+    }
+  }
+
+  /* Intro */
+  .intro {
+    display: grid;
+    gap: var(--space-6);
+  }
+
+  @media (min-width: 900px) {
+    .intro {
+      grid-template-columns: 7fr 5fr;
+      gap: var(--space-8);
+    }
+  }
+
+  .intro__statement {
+    font-family: var(--font-display);
+    font-size: var(--text-xl);
+    font-weight: 340;
+    line-height: 1.25;
+    text-wrap: pretty;
+  }
+
+  .intro__statement em {
+    color: var(--color-accent);
+  }
+
+  .intro__body {
+    display: grid;
+    gap: var(--space-4);
+    align-content: start;
+    color: var(--color-ink-soft);
+  }
+
+  .intro__body .link-arrow {
+    justify-self: start;
+    color: var(--color-ink);
+  }
+
+  /* CTA band */
+  .cta {
+    background: var(--color-ink);
+    color: var(--color-on-ink);
+    padding-block: var(--space-8);
+    margin-top: var(--space-9);
+  }
+
+  .cta__inner {
+    display: grid;
+    gap: var(--space-6);
+    align-items: end;
+  }
+
+  @media (min-width: 900px) {
+    .cta__inner {
+      grid-template-columns: 1fr auto;
+    }
+  }
+
+  .cta__eyebrow {
+    opacity: 0.7;
+    margin-bottom: var(--space-4);
+  }
+
+  .cta__title {
+    font-size: var(--text-2xl);
+    font-weight: 320;
+    max-width: 22ch;
+  }
+
+  .cta__actions {
+    display: grid;
+    gap: var(--space-3);
+    justify-items: start;
+  }
+
+  .cta__number {
+    font-size: var(--text-sm);
+    opacity: 0.75;
+    font-variant-numeric: tabular-nums;
+  }
+</style>

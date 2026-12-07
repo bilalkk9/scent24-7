@@ -1,0 +1,117 @@
+---
+import type { OrderableVariant } from "../lib/catalogue.ts";
+import { formatPrice } from "../lib/format.ts";
+
+export interface Props {
+  variants: OrderableVariant[];
+  /** Index of the variant selected by default. */
+  selectedIndex?: number;
+  name: string;
+}
+
+const { variants, selectedIndex = 0, name } = Astro.props;
+---
+
+<fieldset class="variants">
+  <legend class="label variants__legend">Size</legend>
+  <div class="variants__options">
+    {
+      variants.map((v, i) => (
+        <label class="variant">
+          <input
+            type="radio"
+            name={name}
+            value={v.size}
+            data-price={v.price}
+            checked={i === selectedIndex}
+            class="variant__input"
+            data-variant
+          />
+          <span class="variant__box">
+            <span class="variant__size">{v.size}</span>
+            <span class="variant__price">{formatPrice(v.price)}</span>
+          </span>
+        </label>
+      ))
+    }
+  </div>
+</fieldset>
+
+<style>
+  .variants {
+    border: 0;
+    margin: 0;
+    padding: 0;
+    min-width: 0;
+  }
+
+  .variants__legend {
+    padding: 0;
+    margin-bottom: var(--space-3);
+  }
+
+  .variants__options {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(6rem, 1fr));
+    gap: var(--space-2);
+  }
+
+  .variant {
+    position: relative;
+    cursor: pointer;
+  }
+
+  .variant__input {
+    position: absolute;
+    opacity: 0;
+    inset: 0;
+    margin: 0;
+    cursor: pointer;
+  }
+
+  .variant__box {
+    display: grid;
+    gap: 0.1rem;
+    min-height: 3.75rem;
+    padding: var(--space-3);
+    border: 1px solid var(--color-line-strong);
+    border-radius: var(--radius);
+    background: var(--color-surface);
+    transition: border-color var(--duration) var(--ease), background-color var(--duration) var(--ease);
+  }
+
+  .variant__size {
+    font-weight: 600;
+  }
+
+  .variant__price {
+    font-size: var(--text-sm);
+    color: var(--color-muted);
+    font-variant-numeric: tabular-nums;
+  }
+
+  .variant:hover .variant__box {
+    border-color: var(--color-ink);
+  }
+
+  /* Selected state: inverted colours plus a check mark, not colour alone */
+  .variant__input:checked + .variant__box {
+    background: var(--color-ink);
+    border-color: var(--color-ink);
+    color: var(--color-on-ink);
+  }
+
+  .variant__input:checked + .variant__box .variant__price {
+    color: var(--color-on-ink);
+    opacity: 0.8;
+  }
+
+  .variant__input:checked + .variant__box .variant__size::after {
+    content: " ✓";
+  }
+
+  .variant__input:focus-visible + .variant__box {
+    outline: 2px solid var(--color-focus);
+    outline-offset: 3px;
+  }
+</style>

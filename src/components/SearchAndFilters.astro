@@ -1,0 +1,206 @@
+---
+import type { Category } from "../data/types.ts";
+
+export interface Props {
+  categories: Category[];
+  families: string[];
+  total: number;
+  /** id of the product grid the controls filter. */
+  gridId: string;
+}
+
+const { categories, families, total, gridId } = Astro.props;
+---
+
+<form class="filters" role="search" aria-label="Search and filter perfumes" data-catalogue-filters data-grid={gridId}>
+  <div class="filters__search field">
+    <label for="catalogue-search" class="label">Search</label>
+    <input
+      id="catalogue-search"
+      class="input"
+      type="search"
+      name="q"
+      placeholder="Name, note, family…"
+      autocomplete="off"
+      enterkeyhint="search"
+      data-filter-search
+    />
+  </div>
+
+  <fieldset class="filters__cats">
+    <legend class="label">Category</legend>
+    <div class="cat-tabs">
+      <label class="cat-tab">
+        <input type="radio" name="category" value="" checked data-filter-category />
+        <span>All</span>
+      </label>
+      {
+        categories.map((c) => (
+          <label class="cat-tab">
+            <input type="radio" name="category" value={c.slug} data-filter-category />
+            <span>{c.name}</span>
+          </label>
+        ))
+      }
+    </div>
+  </fieldset>
+
+  {
+    families.length > 0 && (
+      <div class="field filters__family">
+        <label for="catalogue-family" class="label">
+          Scent family
+        </label>
+        <select id="catalogue-family" class="select" name="family" data-filter-family>
+          <option value="">All families</option>
+          {families.map((f) => (
+            <option value={f}>{f}</option>
+          ))}
+        </select>
+      </div>
+    )
+  }
+
+  <div class="field filters__sort">
+    <label for="catalogue-sort" class="label">Sort by</label>
+    <select id="catalogue-sort" class="select" name="sort" data-filter-sort>
+      <option value="featured">Featured</option>
+      <option value="name">Name A–Z</option>
+      <option value="price-asc">Price: low to high</option>
+      <option value="price-desc">Price: high to low</option>
+    </select>
+  </div>
+
+  <div class="filters__status">
+    <p class="filters__count" aria-live="polite" aria-atomic="true" data-filter-count>
+      Showing {total} {total === 1 ? "perfume" : "perfumes"}
+    </p>
+    <button type="reset" class="filters__clear" data-filter-clear hidden>Clear filters</button>
+  </div>
+</form>
+
+<style>
+  .filters {
+    display: grid;
+    gap: var(--space-5);
+    padding-block: var(--space-5);
+    border-block: var(--border-strong);
+    margin-bottom: var(--space-7);
+  }
+
+  @media (min-width: 768px) {
+    .filters {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+    .filters__search,
+    .filters__cats,
+    .filters__status {
+      grid-column: 1 / -1;
+    }
+  }
+
+  @media (min-width: 1100px) {
+    .filters {
+      grid-template-columns: minmax(0, 1.4fr) auto minmax(0, 1fr) minmax(0, 1fr);
+      align-items: end;
+    }
+    .filters__search,
+    .filters__cats {
+      grid-column: auto;
+    }
+  }
+
+  .filters__cats {
+    border: 0;
+    margin: 0;
+    padding: 0;
+    min-width: 0;
+  }
+
+  .filters__cats legend {
+    padding: 0;
+    margin-bottom: var(--space-2);
+  }
+
+  .cat-tabs {
+    display: flex;
+    flex-wrap: wrap;
+    border: 1px solid var(--color-line-strong);
+    border-radius: var(--radius);
+    width: max-content;
+    max-width: 100%;
+    background: var(--color-surface);
+  }
+
+  .cat-tab {
+    position: relative;
+  }
+
+  .cat-tab + .cat-tab {
+    border-left: 1px solid var(--color-line-strong);
+  }
+
+  .cat-tab input {
+    position: absolute;
+    inset: 0;
+    opacity: 0;
+    margin: 0;
+    cursor: pointer;
+  }
+
+  .cat-tab span {
+    display: flex;
+    align-items: center;
+    min-height: calc(3rem - 2px);
+    padding-inline: 1.1rem;
+    font-size: var(--text-sm);
+    font-weight: 500;
+  }
+
+  .cat-tab:hover span {
+    background: var(--color-well);
+  }
+
+  .cat-tab input:checked + span {
+    background: var(--color-ink);
+    color: var(--color-on-ink);
+    text-decoration: underline;
+    text-underline-offset: 0.3em;
+  }
+
+  .cat-tab input:focus-visible + span {
+    outline: 2px solid var(--color-focus);
+    outline-offset: 2px;
+  }
+
+  .filters__status {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--space-3);
+  }
+
+  .filters__count {
+    font-size: var(--text-sm);
+    color: var(--color-muted);
+  }
+
+  .filters__clear {
+    min-height: 2.75rem;
+    padding: 0 var(--space-2);
+    border: 0;
+    background: none;
+    font-size: var(--text-sm);
+    font-weight: 560;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    text-decoration: underline;
+    text-underline-offset: 0.25em;
+    cursor: pointer;
+  }
+
+  .filters__clear:hover {
+    color: var(--color-accent);
+  }
+</style>

@@ -1,0 +1,66 @@
+---
+import BaseLayout from "../layouts/BaseLayout.astro";
+import Breadcrumbs from "../components/Breadcrumbs.astro";
+import DraftNotice from "../components/DraftNotice.astro";
+import { siteConfig } from "../config/site.ts";
+import { buildGeneralEnquiryUrl } from "../lib/whatsapp.ts";
+import { breadcrumbSchema } from "../lib/schema.ts";
+
+/* DRAFT POLICY (owner approval needed).
+ * No delivery fees, timeframes, areas or return conditions are stated here
+ * because none have been confirmed. Replace each "To be confirmed" section
+ * with the owner's approved policy, then set policiesApproved to true in
+ * src/config/site.ts. */
+const crumbs = [
+  { label: "Home", href: "/" },
+  { label: "Shipping & returns", href: "/shipping-returns/" },
+];
+---
+
+<BaseLayout
+  title={`Shipping & Returns | ${siteConfig.name}`}
+  description={`How delivery and returns work for ${siteConfig.name} orders placed through WhatsApp.`}
+  path="/shipping-returns/"
+  jsonLd={[breadcrumbSchema(crumbs)]}
+>
+  <div class="container">
+    <Breadcrumbs items={crumbs} />
+    <header class="page-head">
+      <h1>Shipping &amp; returns</h1>
+    </header>
+    <div class="prose policy">
+      <DraftNotice />
+
+      <h2>How orders are confirmed</h2>
+      <p>
+        Orders are placed through WhatsApp. When you tap <em>Order on WhatsApp</em>, a message with your chosen perfume,
+        size and quantity opens in WhatsApp. Your order is only confirmed after you send that message and we reply.
+      </p>
+
+      <h2>Delivery</h2>
+      <p>
+        We confirm delivery charges, timing and your delivery address with you on WhatsApp before your order is final.
+        Nothing is charged through this website.
+      </p>
+
+      <h2>Returns and exchanges</h2>
+      <p>
+        Our returns and exchange policy is being finalised. If you have a question about a return, or want to know the
+        policy before you order, please message us.
+      </p>
+
+      <p>
+        <a class="link-arrow" href={buildGeneralEnquiryUrl("delivery and returns")} target="_blank" rel="noopener noreferrer">
+          Ask on WhatsApp
+        </a>
+      </p>
+    </div>
+  </div>
+</BaseLayout>
+
+<style>
+  .policy {
+    border-top: var(--border-strong);
+    padding-top: var(--space-6);
+  }
+</style>

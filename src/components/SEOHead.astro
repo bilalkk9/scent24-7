@@ -1,0 +1,65 @@
+---
+import { siteConfig, absoluteUrl } from "../config/site.ts";
+import frauncesLatin from "@fontsource-variable/fraunces/files/fraunces-latin-opsz-normal.woff2?url";
+
+export interface Props {
+  title: string;
+  description: string;
+  /** Path of this page, e.g. "/perfumes/". Used for the canonical URL. */
+  path: string;
+  image?: string;
+  imageAlt?: string;
+  type?: "website" | "product" | "article";
+  noindex?: boolean;
+  /** JSON-LD objects to embed. */
+  jsonLd?: Record<string, unknown>[];
+}
+
+const {
+  title,
+  description,
+  path,
+  image = siteConfig.defaultOgImage,
+  imageAlt = `${siteConfig.name}`,
+  type = "website",
+  noindex = false,
+  jsonLd = [],
+} = Astro.props;
+
+const canonical = absoluteUrl(path);
+const imageUrl = absoluteUrl(image);
+// Social platforms do not reliably render SVG previews, so fall back to the PNG share image.
+const ogImage = imageUrl.endsWith(".svg") ? absoluteUrl(siteConfig.defaultOgImage) : imageUrl;
+// Open Graph has no "product" type in the core spec; use website for product pages.
+const ogType = type === "article" ? "article" : "website";
+
+/** Escape "<" so JSON-LD cannot close the script element. */
+const serialise = (data: Record<string, unknown>) => JSON.stringify(data).replace(/</g, "\\u003c");
+---
+
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>{title}</title>
+<meta name="description" content={description} />
+{noindex ? <meta name="robots" content="noindex, follow" /> : <link rel="canonical" href={canonical} />}
+
+<link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+<link rel="sitemap" href="/sitemap-index.xml" />
+<meta name="theme-color" content="#f4efe6" />
+<link rel="preload" href={frauncesLatin} as="font" type="font/woff2" crossorigin />
+
+<meta property="og:site_name" content={siteConfig.name} />
+<meta property="og:locale" content="en_PK" />
+<meta property="og:type" content={ogType} />
+<meta property="og:title" content={title} />
+<meta property="og:description" content={description} />
+<meta property="og:url" content={canonical} />
+<meta property="og:image" content={ogImage} />
+<meta property="og:image:alt" content={imageAlt} />
+
+<meta name="twitter:card" content="summary_large_image" />
+<meta name="twitter:title" content={title} />
+<meta name="twitter:description" content={description} />
+<meta name="twitter:image" content={ogImage} />
+
+{jsonLd.map((data) => <script type="application/ld+json" set:html={serialise(data)} />)}

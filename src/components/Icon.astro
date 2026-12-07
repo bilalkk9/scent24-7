@@ -1,0 +1,29 @@
+---
+/** Small inline SVG icon set: decorative by default (aria-hidden). */
+export interface Props {
+  name: "chat" | "search" | "menu" | "close" | "arrow-left" | "copy" | "minus" | "plus";
+  size?: number;
+}
+const { name, size = 20 } = Astro.props;
+
+const paths: Record<Props["name"], string> = {
+  chat: '<path d="M4 5.5h16v10H9.5L5 19.5v-4H4z" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/><path d="M8 9.5h8M8 12h5" stroke="currentColor" stroke-width="1.5"/>',
+  search: '<circle cx="10.5" cy="10.5" r="6" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M15 15l5 5" stroke="currentColor" stroke-width="1.5"/>',
+  menu: '<path d="M3 7h18M3 12h18M3 17h18" stroke="currentColor" stroke-width="1.5"/>',
+  close: '<path d="M5 5l14 14M19 5L5 19" stroke="currentColor" stroke-width="1.5"/>',
+  "arrow-left": '<path d="M20 12H5M11 6l-6 6 6 6" fill="none" stroke="currentColor" stroke-width="1.5"/>',
+  copy: '<rect x="8" y="8" width="12" height="12" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M5 16V4h12" fill="none" stroke="currentColor" stroke-width="1.5"/>',
+  minus: '<path d="M5 12h14" stroke="currentColor" stroke-width="1.5"/>',
+  plus: '<path d="M5 12h14M12 5v14" stroke="currentColor" stroke-width="1.5"/>',
+};
+---
+
+<svg
+  xmlns="http://www.w3.org/2000/svg"
+  viewBox="0 0 24 24"
+  width={size}
+  height={size}
+  aria-hidden="true"
+  focusable="false"
+  set:html={paths[name]}
+/>

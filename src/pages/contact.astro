@@ -1,0 +1,108 @@
+---
+import BaseLayout from "../layouts/BaseLayout.astro";
+import Breadcrumbs from "../components/Breadcrumbs.astro";
+import Icon from "../components/Icon.astro";
+import { siteConfig } from "../config/site.ts";
+import { buildGeneralEnquiryUrl } from "../lib/whatsapp.ts";
+import { breadcrumbSchema } from "../lib/schema.ts";
+
+const crumbs = [
+  { label: "Home", href: "/" },
+  { label: "Contact", href: "/contact/" },
+];
+---
+
+<BaseLayout
+  title={`Contact | ${siteConfig.name}`}
+  description={`Contact ${siteConfig.name} on WhatsApp at ${siteConfig.whatsappDisplayNumber} to ask about a perfume or place an order.`}
+  path="/contact/"
+  jsonLd={[breadcrumbSchema(crumbs)]}
+>
+  <div class="container">
+    <Breadcrumbs items={crumbs} />
+    <header class="page-head">
+      <h1>Contact</h1>
+      <p class="lede">
+        The quickest way to reach us is WhatsApp. Ask about a scent, check a size, or send your order, and we'll
+        reply personally.
+      </p>
+    </header>
+
+    <div class="contact">
+      <section class="contact__block" aria-labelledby="wa-title">
+        <h2 id="wa-title" class="label">WhatsApp</h2>
+        <p class="contact__number">
+          <a href={`https://wa.me/${siteConfig.whatsappNumber}`} target="_blank" rel="noopener noreferrer">
+            {siteConfig.whatsappDisplayNumber}
+            <span class="visually-hidden">(opens WhatsApp in a new tab)</span>
+          </a>
+        </p>
+        <a class="btn btn--accent" href={buildGeneralEnquiryUrl()} target="_blank" rel="noopener noreferrer">
+          <Icon name="chat" />
+          Message us on WhatsApp
+          <span class="visually-hidden">(opens in a new tab)</span>
+        </a>
+      </section>
+
+      {
+        siteConfig.email && (
+          <section class="contact__block" aria-labelledby="email-title">
+            <h2 id="email-title" class="label">
+              Email
+            </h2>
+            <p class="contact__number">
+              <a href={`mailto:${siteConfig.email}`}>{siteConfig.email}</a>
+            </p>
+          </section>
+        )
+      }
+
+      <section class="contact__block" aria-labelledby="order-title">
+        <h2 id="order-title" class="label">Ordering a perfume?</h2>
+        <p class="muted">
+          Open the perfume's page, choose your size and quantity, and tap <em>Order on WhatsApp</em>. Your details will
+          be filled in for you.
+        </p>
+        <a class="link-arrow" href="/perfumes/">Browse perfumes</a>
+      </section>
+    </div>
+  </div>
+</BaseLayout>
+
+<style>
+  .contact {
+    display: grid;
+    gap: var(--space-6);
+    border-top: var(--border-strong);
+  }
+
+  @media (min-width: 900px) {
+    .contact {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: var(--space-8);
+    }
+  }
+
+  .contact__block {
+    display: grid;
+    gap: var(--space-4);
+    justify-items: start;
+    align-content: start;
+    padding-top: var(--space-5);
+  }
+
+  .contact__number {
+    font-family: var(--font-display);
+    font-size: var(--text-2xl);
+    font-weight: 340;
+    font-variant-numeric: lining-nums;
+  }
+
+  .contact__number a {
+    text-decoration: none;
+  }
+
+  .contact__number a:hover {
+    color: var(--color-accent);
+  }
+</style>

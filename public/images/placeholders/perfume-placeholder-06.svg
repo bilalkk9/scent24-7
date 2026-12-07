@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 1000" width="800" height="1000" role="img" aria-label="Placeholder bottle illustration">
+<rect width="800" height="1000" fill="#ECE5D8"/>
+<line x1="80" y1="800" x2="720" y2="800" stroke="#CFC5B4" stroke-width="1.5"/>
+<ellipse cx="400" cy="806" rx="170" ry="10" fill="#CFC5B4" opacity=".6"/>
+<polygon points="370,300 430,300 440,380 360,380" fill="#2A2622"/><rect x="384" y="380" width="32" height="26" fill="#B5AB9B"/><polygon points="330,406 470,406 520,800 280,800" fill="#E3DACB" stroke="#2A2622" stroke-width="3" stroke-linejoin="round"/><line x1="400" y1="406" x2="400" y2="800" stroke="#CFC5B4" stroke-width="1.5"/>
+<text x="80" y="110" font-family="Georgia, 'Times New Roman', serif" font-size="30" fill="#2A2622" letter-spacing="2">SCENT 24/7</text>
+<text x="720" y="110" text-anchor="end" font-family="Arial, Helvetica, sans-serif" font-size="20" fill="#2A2622" opacity=".6" letter-spacing="3">No. 06</text>
+<text x="80" y="900" font-family="Arial, Helvetica, sans-serif" font-size="18" fill="#2A2622" opacity=".55" letter-spacing="4">PLACEHOLDER · PHOTO COMING SOON</text>
+</svg>
